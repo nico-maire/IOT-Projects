@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metronome IoT Dashboard</title>
+    
+    <!-- CSS file: realized with AI's help-->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Metronome IoT Dashboard</h1>
+
+    <!-- IP configuration: user set the Raspberry Pi's IP address -->
+    <div class="config-card">
+        <label for="ip-address"><strong>IP address of RaspberryPi:</strong></label>
+        <div class="config-row">
+            <input type="text" id="ip-address" value="192.168.1.74" placeholder="e.g. 192.168.1.74">
+            <button class="connect" onclick="updateConnection()">Connect</button>
+        </div>
+        <div class="status-container">
+            Status: <span id="connection-status" class="badge offline">Disconnected</span>
+        </div>
+    </div>
+
+    <!-- Dashboard section: three secions for BPM values
+         1. Current BPM: shows live value + input to set a new one
+         2. Min BPM: lowest value ever recorded and it can be reset
+         3. Max BPM: highest value ever recorded and  can be reset -->
+    <div class="dashboard">
+
+        <!-- Section 1: current BPM -->
+        <div class="card">
+            <h3>Current BPM</h3>
+            <div class="value" id="current-bpm">--</div>
+            <input type="number" id="new-bpm" placeholder="e.g. 100">
+            <button onclick="setBPM()">Set BPM</button>
+        </div>
+
+        <!-- Section 2: minimum BPM recorded -->
+        <div class="card">
+            <h3>Min BPM</h3>
+            <div class="value" id="min-bpm" style="color: #2ecc71;">--</div>
+            <button class="danger" onclick="deleteMin()">Reset Min BPM</button>
+        </div>
+
+        <!-- Section 3: maximum BPM recorded -->
+        <div class="card">
+            <h3>Max BPM</h3>
+            <div class="value" id="max-bpm" style="color: #e74c3c;">--</div>
+            <button class="danger" onclick="deleteMax()">Reset Max BPM</button>
+        </div>
+
+    </div>
+
+
+
+    <!-- Project credits -->
+    <footer class="footer">
+        <p class="footer-project">LAB2 Project - <em>Programming the Internet of Things</em> - A.Y. 2025/2026</p>
+        <p class="footer-group">IoTalianos Group - Daniele Grazia &middot; Luigi Lauriola &middot; Nicolas Maire Bravo</p>
+    </footer>
+
+    <!-- Javascript file: contains the logic for the metronome and REST API -->
+    <script src="metronome.js"></script>
+
+</body>
+</html>

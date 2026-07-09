@@ -1,0 +1,355 @@
+<Atlas_IoTDDL>
+	<Atlas_Thing>
+		<Descriptive_Metadata>
+			<Thing_ATID>SoilMoistureMonitor</Thing_ATID>
+			<Thing_Name>RaspberryPi</Thing_Name>
+			<Thing_Owner>IoTalianos</Thing_Owner>
+			<Thing_Vendor>RaspberryPi</Thing_Vendor>
+			<Thing_Model>4B</Thing_Model>
+			<Thing_ReleaseDate>8/2020</Thing_ReleaseDate>
+			<Thing_Type>Thing of Things</Thing_Type>
+			<Thing_OperatingSystem>Raspbian</Thing_OperatingSystem>
+			<Thing_ShortDescription>Soil Moisture Monitor - Sensor and actuators</Thing_ShortDescription>
+			<LongDescription>Moisture monitoring node that continuously reads soil moisture via a capacitive sensor connected to an ADS1115 ADC and controls three actuators: an RGB LED for visual status indication, a passive buzzer for audio alerts and a servo motor simulating a water pump valve. The system supports threshold-based automation with calibration, alarm management and irrigation simulation.</LongDescription>
+			<Thing_SSID>MySmartSpace_IoTalianos</Thing_SSID>
+			<Space_Coordinates></Space_Coordinates>
+			<Space_Name>IoTalianos Lab</Space_Name>
+			<Space_Description>Laboratory environment for IoT prototyping and testing of smart plant monitoring app</Space_Description>
+			<Space_Constraints>
+				<Temperature>
+					<Lower_Bound></Lower_Bound>
+					<Upper_Bound></Upper_Bound>
+				</Temperature>
+				<Humidity>
+					<Lower_Bound></Lower_Bound>
+					<Upper_Bound></Upper_Bound>
+				</Humidity>
+				<Voltage>
+					<Lower_Bound></Lower_Bound>
+					<Upper_Bound></Upper_Bound>
+				</Voltage>
+				<Radio_Interference_Radius></Radio_Interference_Radius>
+				<Safe_Temperature_Radius></Safe_Temperature_Radius>
+			</Space_Constraints>
+		</Descriptive_Metadata>
+		<Administrative_Metadata>
+			<Network_Manager>
+				<Module>WiFi</Module>
+				<Type>Built-In</Type>
+				<Network_Name></Network_Name>
+				<Network_Passcode></Network_Passcode>
+				<MulticastGroup>
+					<IP>232.1.1.1</IP>
+					<Port>1235</Port>
+				</MulticastGroup>
+				<Communication_Protocol></Communication_Protocol>
+				<InterOperableCommunication>
+					<Broker>
+						<Vendor>HiveMQ</Vendor>
+						<Dashboard>http://www.mqtt-dashboard.com/</Dashboard>
+						<IP>broker.hivemq.com</IP>
+						<Port>1883</Port>
+					</Broker>
+					<Topic>
+						<Root>/Atlas</Root>
+						<Network_MQTTClient>/Network/MQTT_Client</Network_MQTTClient>
+						<Network_PrivateBroker>/Network/Private_Broker</Network_PrivateBroker>
+						<Multicast_ThingIdentity>/Multicast/Tweet_ThingIdentity</Multicast_ThingIdentity>
+						<Multicast_EntityIdentity>/Multicast/Tweet_EntityIdentity</Multicast_EntityIdentity>
+						<Multicast_API>/Multicast/API</Multicast_API>
+						<Unicast>/Unicast/Interaction</Unicast>
+					</Topic>
+				</InterOperableCommunication>
+				<OMA_DM>
+					<AccessName>Eclipse Leshan</AccessName>
+					<IP>coap://leshan.eclipseprojects.io</IP>
+					<Port>5683</Port>
+				</OMA_DM>
+			</Network_Manager>
+			<Memory_Manager>
+				<Store_Format></Store_Format>
+				<MemoryUnit_Application></MemoryUnit_Application>
+				<MemoryUnit_Knowledge></MemoryUnit_Knowledge>
+			</Memory_Manager>
+		</Administrative_Metadata>
+		<Thing_Attachment>
+		</Thing_Attachment>
+		<Structural_Metadata>
+			<Number_Hardware>4</Number_Hardware>
+			<Number_Software>0</Number_Software>
+			<Number_Hybrid>0</Number_Hybrid>
+			<Number_Entities>4</Number_Entities>
+		</Structural_Metadata>
+	</Atlas_Thing>
+	<Atlas_Entities>
+		<Entity_1>
+			<Descriptive_Metadata>
+				<ID>Entity1</ID>
+				<Name>MoistureSensor</Name>
+				<Owner>IoTalianos</Owner>
+				<Vendor></Vendor>
+				<Category>Hardware</Category>
+				<Type>Sensor</Type>
+				<Description>Capacitive soil moisture sensor connected via ADS1115 16-bit ADC. Returns a raw integer value proportional to soil water content. Higher values indicate higher moisture.</Description>
+			</Descriptive_Metadata>
+			<Services>
+				<Service_1>
+					<Name>ReadMoisture</Name>
+					<AppCategory></AppCategory>
+					<Type>Condition</Type>
+					<Keywords>moisture,soil,sensor,analog,ADS1115</Keywords>
+					<Description>Reads raw analog soil moisture value from ADS1115 channel A0</Description>
+					<Contextual_Constraints>
+						<Time_Window></Time_Window>
+						<Usage_Mode></Usage_Mode>
+						<Concurrent></Concurrent>
+					</Contextual_Constraints>
+					<Temporal_Constraints>
+						<Working>
+							<StartTime></StartTime>
+							<EndTime></EndTime>
+						</Working>
+						<Callable>
+							<StartTime></StartTime>
+							<EndTime></EndTime>
+						</Callable>
+					</Temporal_Constraints>
+					<OutputDescription>value</OutputDescription>
+					<OutputType>int</OutputType>
+					<Service_Formula><![CDATA[
+static int ads_init = 0;
+
+// Initialize ADS1115 only once
+if(ads_init == 0) {
+    wiringPiSetup();
+    ads1115Setup(100, 0x48);
+    ads_init = 1;
+	delay(500);
+}
+
+// Dummy read
+analogRead(100);
+delay(200);
+
+// Read from channel A0 
+value = analogRead(100);
+]]></Service_Formula>
+					<Service_NumberInputs>0</Service_NumberInputs>
+					<Service_InputTypes></Service_InputTypes>
+					<Service_InputDescriptions></Service_InputDescriptions>
+					<Library_Number>2</Library_Number>
+					<Libraries>wiringPi.h,ads1115.h</Libraries>
+					<ADC_Number>0</ADC_Number>
+				</Service_1>
+				<Number_Services>1</Number_Services>
+			</Services>
+			<UnboundedService>
+				<Number_UnboundedServices>0</Number_UnboundedServices>
+			</UnboundedService>
+			<Relationships>
+				<Number_Relationships>0</Number_Relationships>
+			</Relationships>
+		</Entity_1>
+		<Entity_2>
+			<Descriptive_Metadata>
+				<ID>Entity2</ID>
+				<Name>Buzzer</Name>
+				<Owner>IoTalianos</Owner>
+				<Vendor></Vendor>
+				<Category>Hardware</Category>
+				<Type>Actuator</Type>
+				<Description>Passive buzzer that is used to emit audio alerts when soil moisture drops below critical threshold.</Description>
+			</Descriptive_Metadata>
+			<Services>
+				<Service_1>
+					<Name>setBuzzer</Name>
+					<AppCategory></AppCategory>
+					<Type>Action</Type>
+					<Keywords>buzzer,alarm,audio,alert</Keywords>
+					<Description>Activates or deactivates the passive buzzer via software PWM. Input state=1 turns the buzzer on at 50% duty cycle, state=0 turns it off.</Description>
+					<Contextual_Constraints>
+						<Time_Window></Time_Window>
+						<Usage_Mode></Usage_Mode>
+						<Concurrent></Concurrent>
+					</Contextual_Constraints>
+					<Temporal_Constraints>
+						<Working>
+							<StartTime></StartTime>
+							<EndTime></EndTime>
+						</Working>
+						<Callable>
+							<StartTime></StartTime>
+							<EndTime></EndTime>
+						</Callable>
+					</Temporal_Constraints>
+					<OutputDescription></OutputDescription>
+					<OutputType>void</OutputType>
+					<Service_Formula><![CDATA[
+static int buzzer_init = 0;
+
+// Initialize softPWM on pin 21only once
+if(buzzer_init == 0) {
+    wiringPiSetup();
+    softPwmCreate(21, 0, 100);
+    buzzer_init = 1;
+}
+
+// Set the state: state=1 buzzer on, state=0 is silent
+softPwmWrite(21, state == 1 ? 50 : 0);
+]]></Service_Formula>
+					<Service_NumberInputs>1</Service_NumberInputs>
+					<Service_InputTypes>int</Service_InputTypes>
+					<Service_InputDescriptions>state</Service_InputDescriptions>
+					<Library_Number>2</Library_Number>
+					<Libraries>wiringPi.h,softPwm.h</Libraries>
+					<ADC_Number>0</ADC_Number>
+				</Service_1>
+				<Number_Services>1</Number_Services>
+			</Services>
+			<UnboundedService>
+				<Number_UnboundedServices>0</Number_UnboundedServices>
+			</UnboundedService>
+			<Relationships>
+				<Number_Relationships>0</Number_Relationships>
+			</Relationships>
+		</Entity_2>
+		<Entity_3>
+			<Descriptive_Metadata>
+				<ID>Entity3</ID>
+				<Name>RGB_LED</Name>
+				<Owner>IoTalianos</Owner>
+				<Vendor></Vendor>
+				<Category>Hardware</Category>
+				<Type>Actuator</Type>
+				<Description>RGB LED module with integrated resistors. Used as visual indicator of the plant moisture status.</Description>
+			</Descriptive_Metadata>
+			<Services>
+				<Service_1>
+					<Name>setLED</Name>
+					<AppCategory></AppCategory>
+					<Type>Action</Type>
+					<Keywords>led,rgb,color,indicator,status</Keywords>
+					<Description>Sets the RGB LED to a predefined color. Accepted values: 0=off, 1=red (critical), 2=yellow (warning), 3=green (optimal), 4=blue (irrigation active).</Description>
+					<Contextual_Constraints>
+						<Time_Window></Time_Window>
+						<Usage_Mode></Usage_Mode>
+						<Concurrent></Concurrent>
+					</Contextual_Constraints>
+					<Temporal_Constraints>
+						<Working>
+							<StartTime></StartTime>
+							<EndTime></EndTime>
+						</Working>
+						<Callable>
+							<StartTime></StartTime>
+							<EndTime></EndTime>
+						</Callable>
+					</Temporal_Constraints>
+					<OutputDescription></OutputDescription>
+					<OutputType>void</OutputType>
+					<Service_Formula><![CDATA[
+// Pin mapping: initialization
+wiringPiSetup();
+pinMode(0, OUTPUT);
+pinMode(2, OUTPUT);
+pinMode(3, OUTPUT);
+
+// Turn off all channels before setting new color
+digitalWrite(0, LOW);
+digitalWrite(2, LOW);
+digitalWrite(3, LOW);
+delay(50);
+
+// Different color combinations based on input value
+if (color == 1) { digitalWrite(0, HIGH); }
+if (color == 2) { digitalWrite(0, HIGH); digitalWrite(2, HIGH); }
+if (color == 3) { digitalWrite(2, HIGH); }
+if (color == 4) { digitalWrite(3, HIGH); }
+
+delay(2000);
+]]></Service_Formula>
+					<Service_NumberInputs>1</Service_NumberInputs>
+					<Service_InputTypes>int</Service_InputTypes>
+					<Service_InputDescriptions>color</Service_InputDescriptions>
+					<Library_Number>2</Library_Number>
+					<Libraries>wiringPi.h</Libraries>
+					<ADC_Number>0</ADC_Number>
+				</Service_1>
+				<Number_Services>1</Number_Services>
+			</Services>
+			<UnboundedService>
+				<Number_UnboundedServices>0</Number_UnboundedServices>
+			</UnboundedService>
+			<Relationships>
+				<Number_Relationships>0</Number_Relationships>
+			</Relationships>
+		</Entity_3>
+		<Entity_4>
+			<Descriptive_Metadata>
+				<ID>Entity4</ID>
+				<Name>Pump</Name>
+				<Owner>IoTalianos</Owner>
+				<Vendor></Vendor>
+				<Category>Hardware</Category>
+				<Type>Actuator</Type>
+				<Description>Servo motor that simulate a water pump valve. Position 1 rotates the servo to the open position (irrigation active), position 0 returns it to the closed position.</Description>
+			</Descriptive_Metadata>
+			<Services>
+				<Service_1>
+					<Name>setPump</Name>
+					<AppCategory></AppCategory>
+					<Type>Action</Type>
+					<Keywords>pump,servo,irrigation,valve,water</Keywords>
+					<Description>Controls the servo motor acting as a pump valve. Input position=1 moves the servo to the open position, position=0 moves it to closed.</Description>
+					<Contextual_Constraints>
+						<Time_Window></Time_Window>
+						<Usage_Mode></Usage_Mode>
+						<Concurrent></Concurrent>
+					</Contextual_Constraints>
+					<Temporal_Constraints>
+						<Working>
+							<StartTime></StartTime>
+							<EndTime></EndTime>
+						</Working>
+						<Callable>
+							<StartTime></StartTime>
+							<EndTime></EndTime>
+						</Callable>
+					</Temporal_Constraints>
+					<OutputDescription></OutputDescription>
+					<OutputType>void</OutputType>
+					<Service_Formula><![CDATA[
+// Initialize soft PWM on pin 5 (servo signal)
+wiringPiSetup();
+softPwmCreate(5, 0, 200);
+delay(50);
+
+// Set servo position based on input: position=1 is open (24), position=0 is closed (5)
+if (position == 1) {
+    softPwmWrite(5, 24);
+} else {
+    softPwmWrite(5, 5);
+}
+
+// Hold the position for a moment to ensure the servo has time to move, then turn off PWM signal
+delay(1000);
+softPwmWrite(5, 0);
+]]></Service_Formula>
+					<Service_NumberInputs>1</Service_NumberInputs>
+					<Service_InputTypes>int</Service_InputTypes>
+					<Service_InputDescriptions>position</Service_InputDescriptions>
+					<Library_Number>2</Library_Number>
+					<Libraries>wiringPi.h,softPwm.h</Libraries>
+					<ADC_Number>0</ADC_Number>
+				</Service_1>
+				<Number_Services>1</Number_Services>
+			</Services>
+			<UnboundedService>
+				<Number_UnboundedServices>0</Number_UnboundedServices>
+			</UnboundedService>
+			<Relationships>
+				<Number_Relationships>0</Number_Relationships>
+			</Relationships>
+		</Entity_4>
+	</Atlas_Entities>
+</Atlas_IoTDDL>

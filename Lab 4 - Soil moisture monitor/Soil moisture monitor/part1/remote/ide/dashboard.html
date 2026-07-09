@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Soil Moisture Monitoring - IoT App Composer</title>
+
+    <!-- CSS files: realized with AI's help-->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Soil Moisture Monitoring - IoT App Composer</h1>
+
+    <!-- Link to the main automatic dashboard -->
+    <p style="color:#7f8c8d; margin-top:-15px; margin-bottom:20px; text-align:center;">
+        <a href="..//automatic dashboard/dashboard.html" style="color:#3498db;">➡ Go to Automatic Dashboard</a>
+    </p>
+
+    <!-- IP configuration: user set the Raspberry Pi's IP address -->
+    <div class="config-card">
+        <label for="ip-address"><strong>IP address of RaspberryPi:</strong></label>
+        <div class="config-row">
+            <input type="text" id="ip-address" value="192.168.1.76" placeholder="e.g. 192.168.1.76">
+            <button class="connect" onclick="updateConnection()">Connect</button>
+        </div>
+        <div class="status-container">
+            Status: <span id="connection-status" class="badge offline">Disconnected</span>
+        </div>
+    </div>
+
+    <!-- Dashboard section: two cards side by side
+         1. Current moisture level: shows live value in percentage, raw value and system status (Idle, Irrigating, etc.)
+         2. Calibration: buttons to set dry and wet calibration values, displayed on the card -->
+    <div class="dashboard" style="max-width:600px;">
+
+        <!-- Section 1: moisture level -->
+        <div class="card">
+            <h3>Moisture Level</h3>
+            <div class="value" id="current-moisture" style="font-size:3rem;">--%</div>
+            <div style="font-size:0.9rem; color:#7f8c8d;">Raw value: <span id="raw-value">--</span></div>
+            <div style="font-weight:bold; margin-top:10px;" id="system-status">Idle</div>
+        </div>
+
+        <!-- Section 2: calibration -->
+        <div class="card">
+            <h3>Calibration</h3>
+            <div style="font-size:0.85rem; text-align:left;">Dry (air): <span id="val-dry">Not set</span></div>
+            <div style="font-size:0.85rem; text-align:left; margin-bottom:10px;">Wet (water): <span id="val-wet">Not set</span></div>
+            <button onclick="calibrateDry()">Set Dry (air)</button>
+            <button onclick="calibrateWet()" style="margin-top:5px;">Set Wet (water)</button>
+        </div>
+
+    </div>
+
+    <!-- Service registry section: show discovered services -->
+    <div class="ide-section">
+        <h2 class="ide-section-title">Available services</h2>
+        <div class="card full-card">
+            <table class="registry-table">
+                <thead>
+                    <tr>
+                        <th>RPi</th>
+                        <th>Service name</th>
+                        <th>Number of parameters</th>
+                        <th>Parameter names and Values</th>
+                    </tr>
+                </thead>
+                <tbody id="service-registry-body">
+                    <tr><td colspan="4" class="empty-row">Connect the device to discover services...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 1. Graphical IDE: visual composer of services  
+        - Two dropdowns to select Service A (trigger) and Service B (action)
+        - Radio buttons to choose relation type (condition or order)
+        - If condition is selected, show an extra input to set the threshold value
+        - "Add Relation" button to queue the relation in a list below
+        - Below the list, "Run Application" and "Stop" buttons to execute or stop the composed application
+    -->
+    <div class="ide-section">
+        <h2 class="ide-section-title">Graphical IDE </h2>
+
+        <!-- Relation builder -->
+        <div class="composer">
+
+            <!-- Service A: trigger -->
+            <div class="composer-block">
+                <div class="composer-block-title">Service A <span class="dim">(trigger)</span></div>
+                <select id="select-a" onchange="onServiceAChange()">
+                    <option value="">Select a service...</option>
+                </select>
+                <div id="params-a" class="param-inputs"></div>
+            </div>
+
+            <!-- Relationship type -->
+            <div class="composer-block relation-block">
+                <div class="composer-block-title">Relationship</div>
+
+                <label class="radio-label">
+                    <input type="radio" name="relation" value="condition" checked onchange="onRelationChange()">
+                    <span><strong>Condition-based:</strong> B runs only if A's output meets the threshold</span>
+                </label>
+                <div id="condition-extra" class="condition-extra">
+                    <label style="font-size:0.85rem;">Threshold: A output ≤</label>
+                    <input type="number" id="threshold-value" value="30" style="width:80px;">
+                </div>
+
+                <label class="radio-label" style="margin-top:10px;">
+                    <input type="radio" name="relation" value="order" onchange="onRelationChange()">
+                    <span><strong>Order-based:</strong> B always runs after A completes successfully</span>
+                </label>
+            </div>
+
+            <!-- Service B: action -->
+            <div class="composer-block">
+                <div class="composer-block-title">Service B <span class="dim">(action)</span></div>
+                <select id="select-b" onchange="onServiceBChange()">
+                    <option value="">Select a service...</option>
+                </select>
+                <div id="params-b" class="param-inputs"></div>
+            </div>
+
+        </div>
+
+        <!-- Add relation button -->
+        <div style="text-align:center; margin-top:14px;">
+            <button id="btn-add" onclick="addRelation()" disabled style="width:auto; padding:9px 28px;">+ Add relation</button>
+        </div>
+
+        <!-- Queued relation list -->
+        <div id="relation-list-wrap" style="display:none; margin-top:18px;">
+            <div class="relation-list-header">
+                Queue of the inserted relations (will be executed sequentially from top to bottom)
+                <button onclick="clearRelations()" class="btn-clear-list">✕ Clear all</button>
+            </div>
+            <ol id="relation-list" class="relation-list"></ol>
+        </div>
+
+        <!-- Run -->
+        <div style="text-align:center; margin-top:16px;">
+            <button id="btn-run" class="btn-run" onclick="runApplication()" disabled>▶ Run application</button>
+        </div>
+
+        <div id="run-log" class="run-log" style="display:none;"></div>
+    </div>
+
+    <!-- Project credits -->
+    <footer class="footer">
+        <p class="footer-project">LAB4 Project - <em>Programming the Internet of Things</em></p>
+        <p class="footer-group">IoTalianos Group - Daniele Grazia &middot; Luigi Lauriola &middot; Nicolas Maire Bravo</p>
+    </footer>
+
+    <!-- Javascript files: contain the logic for the dashboard (calibration, service discovery and monitoring) and graphical IDE-->
+    <script src="app.js"></script>
+    <script src="ide.js"></script>
+</body>
+</html>

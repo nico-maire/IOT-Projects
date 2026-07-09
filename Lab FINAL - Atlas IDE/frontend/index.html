@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas IoT IDE</title>
+
+    <!-- Bootstrap 5 CSS: used for UI components ex.navbar and buttons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Drawflow CSS: used for the flowchart editor -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jerosoler/Drawflow/dist/drawflow.min.css">
+    
+    <!-- FontAwesome: used for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<!-- Scanning Overlay: just an introduction to the scanning process -->
+<div id="scanning-overlay" class="d-flex flex-column justify-content-center align-items-center">
+    <div class="spinner-border text-primary" style="width:4rem;height:4rem;" role="status"></div>
+    <h4 class="mt-3 text-white pulse-text">Scanning Atlas Network...</h4>
+    <p class="text-muted">Discovering IoT Smart Things &amp; Services</p>
+</div>
+
+<!-- Navbar: navigation bar for the application -->
+<nav class="navbar navbar-expand-lg bg-body-tertiary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+            <i class="fa-solid fa-network-wired me-2"></i>Atlas IoT Application IDE - Smart Space Manager by IoTalianos
+        </a>
+        <span class="text-muted" id="network-info" style="font-size:0.8rem;"></span>
+    </div>
+</nav>
+
+<!-- Main Container -->
+<div class="container-fluid d-flex flex-column flex-grow-1 overflow-hidden p-0">
+
+    <!-- Tabs Nav: 4 tabs (Things, Services, Relationships, Apps) -->
+    <div class="d-flex justify-content-center mb-4 mt-2 w-100">
+        <ul class="nav floating-tabs" id="ideTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="things-tab"
+                    data-bs-toggle="tab" data-bs-target="#things-pane"
+                    type="button" role="tab">
+                    <i class="fa-solid fa-microchip me-2"></i>Things
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="services-tab"
+                    data-bs-toggle="tab" data-bs-target="#services-pane"
+                    type="button" role="tab">
+                    <i class="fa-solid fa-satellite-dish me-2"></i>Services
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="relationships-tab"
+                    data-bs-toggle="tab" data-bs-target="#relationships-pane"
+                    type="button" role="tab">
+                    <i class="fa-solid fa-project-diagram me-2"></i>Relationships
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="apps-tab"
+                    data-bs-toggle="tab" data-bs-target="#apps-pane"
+                    type="button" role="tab">
+                    <i class="fa-solid fa-layer-group me-2"></i>Apps
+                </button>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Tab Panes -->
+    <div class="tab-content border border-top-0 p-4 rounded-bottom d-flex flex-grow-1 overflow-hidden"
+         id="ideTabsContent">
+
+        <!-- Things Pane -->
+        <div class="tab-pane fade show active overflow-auto" id="things-pane"
+             role="tabpanel" aria-labelledby="things-tab" tabindex="0">
+            <h3>Things</h3>
+            <p class="text-muted">Scanning...</p>
+        </div>
+
+        <!-- Services Pane -->
+        <div class="tab-pane fade overflow-auto" id="services-pane"
+             role="tabpanel" aria-labelledby="services-tab" tabindex="0">
+            <h3>Services</h3>
+            <p class="text-muted">Scanning...</p>
+        </div>
+
+        <!-- Relationships Pane -->
+        <div class="tab-pane fade overflow-auto" id="relationships-pane"
+             role="tabpanel" aria-labelledby="relationships-tab" tabindex="0">
+            <h3>Relationships</h3>
+            <p class="text-muted">Scanning...</p>
+        </div>
+
+        <!-- Apps Pane -->
+        <div class="tab-pane fade flex-column h-100 w-100" id="apps-pane"
+             role="tabpanel" aria-labelledby="apps-tab" tabindex="0">
+
+            <!-- Toolbar for the Apps Pane -->
+            <div class="cyber-toolbar d-flex justify-content-between align-items-center mb-3 p-2 px-4 w-100 flex-shrink-0">
+                <div class="d-flex gap-2">
+                    <button class="btn cyber-btn cyber-btn-play" id="btn-activate">
+                        <i class="fa-solid fa-play"></i> Activate
+                    </button>
+                    <button class="btn cyber-btn cyber-btn-stop" id="btn-stop">
+                        <i class="fa-solid fa-stop"></i> Stop
+                    </button>
+                    <button class="btn cyber-btn cyber-btn-clear" id="btn-clear">
+                        <i class="fa-solid fa-eraser"></i> Clear
+                    </button>
+                </div>
+                <div class="input-group input-group-sm" style="width:340px;">
+                    <button class="btn cyber-btn cyber-btn-save me-1" id="btn-finalize">
+                        <i class="fa-solid fa-floppy-disk"></i> Save
+                    </button>
+                    <input type="text" id="app-name-input" class="form-control cyber-input"
+                           placeholder="Insert app name here before saving…"
+                           style="border-radius:8px!important;">
+                </div>
+            </div>
+
+            <!-- Workspace -->
+            <div class="d-flex flex-grow-1 overflow-hidden w-100 gap-3">
+
+                <!-- Sidebar -->
+                <div class="bg-dark border border-secondary rounded p-2 d-flex flex-column h-100 overflow-auto flex-shrink-0"
+                     style="width:280px; background:rgba(20,20,25,0.7)!important; backdrop-filter:blur(10px);">
+
+                    <h6 class="text-white text-center border-bottom border-secondary pb-2 mb-2">
+                        <i class="fa-solid fa-box-open me-2"></i>Available Services
+                    </h6>
+                    <div class="px-1 mb-2">
+                        <input type="text" id="service-search"
+                               class="form-control form-control-sm cyber-input"
+                               placeholder="Filter services…">
+                    </div>
+                    <ul id="service-palette" class="list-group list-group-flush flex-grow-1 overflow-auto"
+                        style="max-height:260px;"></ul>
+
+                    <h6 class="text-white text-center border-bottom border-secondary pb-2 mb-2 mt-3">
+                        <i class="fa-solid fa-folder-open me-2"></i>Saved Apps
+                    </h6>
+                    <ul id="saved-apps-list" class="list-group list-group-flush overflow-auto"
+                        style="max-height:220px;">
+                        <li class="list-group-item bg-dark text-muted border-secondary text-center">
+                            Scanning…
+                        </li>
+                    </ul>
+                    <small class="text-muted text-center mt-1" style="font-size:0.7rem;">
+                        Double-click to load or press <i class="fa-solid fa-trash-can" style="font-size:0.65rem;"></i> to delete
+                    </small>
+                </div>
+
+                <!-- Canvas -->
+                <div class="position-relative h-100 flex-grow-1 border border-secondary rounded overflow-hidden"
+                     style="background:rgba(10,10,15,0.8);">
+
+                    <!-- Zoom / Fullscreen controls -->
+                    <div class="canvas-controls position-absolute top-0 end-0 m-3 d-flex flex-column gap-2"
+                         style="z-index:100;">
+                        <button class="btn btn-dark btn-sm glass-btn" id="btn-zoom-in"    title="Zoom In">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                        <button class="btn btn-dark btn-sm glass-btn" id="btn-zoom-reset" title="Reset Zoom">
+                            <i class="fa-solid fa-compress"></i>
+                        </button>
+                        <button class="btn btn-dark btn-sm glass-btn" id="btn-zoom-out"   title="Zoom Out">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <button class="btn btn-dark btn-sm glass-btn" id="btn-fullscreen" title="Fullscreen">
+                            <i class="fa-solid fa-expand"></i>
+                        </button>
+                    </div>
+
+                    <div id="drawflow" style="position:relative;width:100%;height:100%;">
+                        <div id="grid-3d" class="position-absolute w-100 h-100"
+                             style="z-index:0;pointer-events:none;"></div>
+                        <div id="canvas-empty-state"
+                             class="position-absolute top-50 start-50 translate-middle text-center"
+                             style="pointer-events:none;opacity:0.4;z-index:0;">
+                            <i class="fa-solid fa-network-wired" style="font-size:5rem;color:#0d6efd;"></i>
+                            <h3 class="mt-3 text-white pulse-text fw-bold">Awaiting IoT Services</h3>
+                            <p class="text-info">Drag &amp; Drop components to start</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Status Pill: show current status -->
+<div class="floating-status-pill d-flex justify-content-between align-items-center gap-4">
+    <div class="d-flex align-items-center">
+        <div id="status-indicator" class="status-dot bg-secondary me-2"></div>
+        <span id="status-text" class="text-light fw-bold" style="font-size:0.85rem;">No App Active</span>
+    </div>
+    
+    <!-- Running apps badge strip -->
+    <div id="running-apps-panel" class="d-flex gap-1 flex-wrap align-items-center"></div>
+    <div>
+        <small class="text-info">
+            <i class="fa-solid fa-satellite-dish pulse-icon me-1"></i>Listening to Atlas VSS
+        </small>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Socket.IO -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.4/socket.io.js"></script>
+
+<!-- Drawflow JS -->
+<script src="https://cdn.jsdelivr.net/gh/jerosoler/Drawflow/dist/drawflow.min.js"></script>
+
+<!-- Main JS: contains the main application logic -->
+<script src="./main.js"></script>
+
+<!-- Toast container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:2000;">
+    <div id="liveToast" class="toast align-items-center text-white bg-dark border-secondary glass-toast"
+         role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="toast-message">Notification</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<!-- Cyber Tooltip -->
+<div id="cyber-tooltip"
+     class="glass-toast position-fixed d-none text-white p-2"
+     style="z-index:99999;pointer-events:none;border-radius:8px;font-size:0.82rem;min-width:160px;"></div>
+
+<!-- Cyber Terminal -->
+<div id="cyber-terminal"
+     class="glass-toast position-fixed bottom-0 end-0 m-4 p-3 d-flex flex-column"
+     style="width:360px;height:220px;z-index:1050;border-radius:12px;overflow:hidden;">
+    <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-2">
+        <span class="text-info fw-bold" style="font-size:0.8rem;">
+            <i class="fa-solid fa-terminal me-2"></i>SYSTEM LOG
+        </span>
+        <button class="btn btn-sm text-secondary p-0"
+                onclick="document.getElementById('cyber-terminal').classList.toggle('minimized')">
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
+    </div>
+    <div id="terminal-output"
+         class="flex-grow-1 overflow-auto text-success font-monospace"
+         style="font-size:0.75rem;scroll-behavior:smooth;">
+        <div>&gt; System initialized…</div>
+        <div>&gt; Listening for Atlas Middleware…</div>
+    </div>
+</div>
+
+</body>
+</html>

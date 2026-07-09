@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metronome IoT Dashboard</title>
+    
+    <!-- Paho MQTT Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.1.0/paho-mqtt.min.js"></script>
+
+    <!-- CSS file: realized with AI's help-->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Metronome IoT Dashboard</h1>
+
+    <!-- IP configuration: user set the Raspberry Pi's IP address -->
+    <div class="config-card">
+        <label for="ip-address"><strong>IP address of RaspberryPi:</strong></label>
+        <div class="config-row">
+            <input type="text" id="ip-address" value="192.168.1.74" placeholder="e.g. 192.168.1.74">
+            <button class="connect" onclick="updateConnection()">Connect</button>
+        </div>
+        <div class="status-container">
+            Status: <span id="connection-status" class="badge offline">Disconnected</span>
+        </div>
+    </div>
+
+    <!-- Dashboard section: four cards side by side
+         1. Mode: current operating mode with toggle buttons (first, most prominent)
+         2. Current BPM: shows live value + input to set a new one (disabled in learn mode)
+         3. Min BPM: lowest value ever recorded, resettable
+         4. Max BPM: highest value ever recorded, resettable -->
+    <div class="dashboard">
+
+        <!-- Section 1: current mode (Learn/Play)-->
+        <div class="card">
+            <h3>Mode</h3>
+            <div class="value" id="current-mode" style="font-size: 1.8rem;">--</div>
+            <button onclick="switchMode()">Switch mode</button>
+        </div>
+
+        <!-- Section 2: current BPM (input disabled in learn mode) -->
+        <div class="card">
+            <h3>Current BPM</h3>
+            <div class="value" id="current-bpm">--</div>
+            <input type="number" id="new-bpm" placeholder="e.g. 100">
+            <button id="btn-set-bpm" onclick="setBPM()">Set BPM</button>
+        </div>
+
+        <!-- Section 3: minimum BPM recorded -->
+        <div class="card">
+            <h3>Min BPM</h3>
+            <div class="value" id="min-bpm" style="color: #2ecc71;">--</div>
+            <button class="danger" onclick="deleteMin()">Reset Min BPM</button>
+        </div>
+
+        <!-- Section 4: maximum BPM recorded -->
+        <div class="card">
+            <h3>Max BPM</h3>
+            <div class="value" id="max-bpm" style="color: #e74c3c;">--</div>
+            <button class="danger" onclick="deleteMax()">Reset Max BPM</button>
+        </div>
+
+    </div>
+
+
+
+    <!-- Project credits -->
+    <footer class="footer">
+        <p class="footer-project">LAB3 Project - <em>Programming the Internet of Things</em> - A.Y. 2025/2026</p>
+        <p class="footer-group">IoTalianos Group - Daniele Grazia &middot; Luigi Lauriola &middot; Nicolas Maire Bravo</p>
+    </footer>
+
+    <!-- Javascript file: contains the logic for the metronome dashboard (MQTT) -->
+    <script src="metronome.js"></script>
+
+</body>
+</html>
